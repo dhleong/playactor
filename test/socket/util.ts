@@ -48,7 +48,7 @@ export class FakeSocket implements IDeviceSocket {
                 // try a more realistic parsing
                 reader.read(packet.toBuffer());
                 yield reader.get();
-            } catch (e) {
+            } catch {
                 // packet doesn't support toBuffer...
                 yield packet;
             }

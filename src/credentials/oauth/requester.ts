@@ -131,7 +131,7 @@ export class OauthCredentialRequester implements ICredentialRequester {
                 grant_type: "authorization_code",
                 redirect_uri: REDIRECT_URI,
             },
-        }).json();
+        }).json<{ access_token: string }>();
 
         if (!accessToken) {
             throw new Error("Did not receive OAuth access_token");

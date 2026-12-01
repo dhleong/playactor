@@ -9,7 +9,7 @@ import got from "got";
 import { InputOutputOptions } from "../options";
 
 export function getAppVersion() {
-    // eslint-disable-next-line global-require, @typescript-eslint/no-var-requires
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { version } = require("../../../package.json");
 
     return version;

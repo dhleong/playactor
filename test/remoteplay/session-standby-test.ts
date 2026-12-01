@@ -159,12 +159,12 @@ describe("Remote Play session", () => {
 
         try {
             // Initialisation still uses the existing protocol.request API.
-            sinon.stub(protocol, "request").resolves({
+            sinon.stub(protocol.remotePlayHttp, "request").resolves({
                 headers: { "rp-nonce": nonce.toString("base64") },
             } as any);
 
             // Only the control request uses native http.request.
-            sinon.stub(protocol, "urlWith").callsFake((_device, path) => (
+            sinon.stub(protocol.remotePlayHttp, "urlWith").callsFake((_device, path) => (
                 `http://127.0.0.1:${console.port}${path}`
             ));
 

@@ -21,7 +21,7 @@ export class PendingDevice implements IDevice {
         private readonly networkConfig: INetworkConfig = {},
         private readonly discoveryConfig: Partial<IDiscoveryConfig> = {},
         private readonly discoveryFactory: IDiscoveryNetworkFactory =
-        StandardDiscoveryNetworkFactory,
+            StandardDiscoveryNetworkFactory,
         private readonly credentials: CredentialManager = new CredentialManager(),
     ) {}
 

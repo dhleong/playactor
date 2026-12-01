@@ -47,7 +47,7 @@ function redactRecord(record: Record<string, unknown>) {
 export function redact(value: string): string;
 export function redact(value: Buffer): string;
 export function redact(value: Record<string, unknown>): Record<string, unknown>;
-export function redact(value: object): object;  // eslint-disable-line
+export function redact(value: object): object;
 export function redact<T>(value: T[]): T[];
 export function redact(value: unknown): unknown {
     if (debug.enabled("playactor-unredacted")) {

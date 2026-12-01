@@ -22,7 +22,6 @@ class StartTitleOptions extends DeviceOptions {
     description: "Start an app or game by its Title ID",
 })
 export default class extends Command {
-    /* eslint-disable @typescript-eslint/indent */
     public async execute(
         @param({
             required: true,

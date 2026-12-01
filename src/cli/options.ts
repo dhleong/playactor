@@ -310,7 +310,7 @@ export class DeviceOptions extends DiscoveryOptions {
         if (this.deviceOnlyPS4 && this.deviceOnlyPS5) {
             const flags = ["--ps4", "--ps5"].join(", ");
             throw new ExpectedError(
-                // eslint-disable-next-line prefer-template
+
                 `You must have no more than one of any of these flags:\n  ${flags}`,
             );
         } else if (this.deviceOnlyPS4) {

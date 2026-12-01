@@ -122,6 +122,16 @@ export function urlWith(device: IDiscoveredDevice, path: string) {
     return `http://${device.address.address}:${REST_PORT}${path}`;
 }
 
+/**
+ * HTTP helpers, called through this object so tests can stub them.
+ * (Module exports are read-only live bindings under ESM and some
+ * CJS transpilers, so they can't be stubbed directly.)
+ */
+export const remotePlayHttp = {
+    request,
+    urlWith,
+};
+
 const PACKET_TYPE_OFFSET = 4;
 
 export class RemotePlayPacketReader extends TypedPacketReader {
