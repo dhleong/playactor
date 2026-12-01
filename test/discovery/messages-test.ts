@@ -1,10 +1,8 @@
 import * as chai from "chai";
-import chaiSubset from "chai-subset";
 
 import { parseMessage } from "../../src/discovery/messages";
 import { DeviceStatus } from "../../src/discovery/model";
 
-chai.use(chaiSubset);
 chai.should();
 
 describe("discovery.parseMessage", () => {

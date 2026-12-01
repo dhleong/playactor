@@ -1,5 +1,5 @@
 import _debug from "debug";
-import got, { Options, OptionsOfBufferResponseBody } from "got";
+import got, { OptionsInit, OptionsOfBufferResponseBody } from "got";
 
 import { IDiscoveredDevice } from "../discovery/model";
 import {
@@ -53,7 +53,7 @@ export function parseBody<R>(body: Buffer): R {
     }, {} as any) as R;
 }
 
-export async function request(url: string, options: Options) {
+export async function request(url: string, options: OptionsInit) {
     if (debug.enabled) {
         debug("performing ", options.method ?? "GET", url);
         const withoutAgent = { ...options };
@@ -80,8 +80,15 @@ export async function request(url: string, options: Options) {
         throwHttpErrors: false,
     } as OptionsOfBufferResponseBody);
 
+    // got returns a plain Uint8Array; wrap it (without copying) as a Buffer
+    const body = Buffer.from(
+        result.body.buffer,
+        result.body.byteOffset,
+        result.body.byteLength,
+    );
+
     debug("result headers:", redact(result.headers));
-    debug("result body:", redact(result.body.toString("base64")));
+    debug("result body:", redact(body.toString("base64")));
 
     if (result.statusCode >= 300) {
         const reasonCode = result.headers["rp-application-reason"];
@@ -111,7 +118,11 @@ export async function request(url: string, options: Options) {
         throw new Error(message);
     }
 
-    return result;
+    return {
+        statusCode: result.statusCode,
+        headers: result.headers,
+        body,
+    };
 }
 
 export function typedPath(device: IDiscoveredDevice, path: string) {
