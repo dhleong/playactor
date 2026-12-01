@@ -87,7 +87,7 @@ export default class extends Command {
             } else {
                 ui.outdated(io, current, data);
             }
-        } catch (e) {
+        } catch (e: any) {
             ui.unknown(io, current, e);
         }
     }
