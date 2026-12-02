@@ -242,6 +242,107 @@ describe("Remote Play HTTP-agent handover", function httpAgentHandover() {
         }
     });
 
+    it("closes the control socket after login rejection", async () => {
+        const { device, credentials, nonce } = fixture();
+        const loginError = new Error("Remote Play login failed");
+
+        const serverCodec = new RemotePlayPacketCodec(
+            pickCryptoStrategyForDevice(device),
+            credentials,
+            nonce,
+        );
+
+        const serverType = serverCodec.encodeBuffer(
+            Buffer.alloc(16),
+        ).toString("base64");
+
+        const server = await startConsole(
+            "HTTP/1.1 200 OK\r\n"
+            + "Content-Length: 0\r\n"
+            + "Connection: keep-alive\r\n"
+            + `RP-Server-Type: ${serverType}\r\n\r\n`,
+        );
+
+        try {
+            sinon.stub(protocol, "urlWith").callsFake((_device, path) => (
+                `http://127.0.0.1:${server.port}${path}`
+            ));
+
+            const login = sinon.stub(
+                RemotePlayLoginProc.prototype,
+                "perform",
+            ).rejects(loginError);
+
+            let error: unknown;
+
+            try {
+                await openSession(device, {}, credentials);
+            } catch (caught) {
+                error = caught;
+            }
+
+            chai.expect(error).to.equal(loginError);
+            chai.expect(login.calledOnce).to.equal(true);
+
+            // The peer must observe closure before test teardown.
+            await receiveWithin(server.whenClientClosed());
+        } finally {
+            await server.close();
+        }
+    });
+
+    it("preserves the login error when socket cleanup fails", async () => {
+        const { device, credentials, nonce } = fixture();
+        const loginError = new Error("Remote Play login failed");
+        const cleanupError = new Error("Socket cleanup failed");
+
+        const serverCodec = new RemotePlayPacketCodec(
+            pickCryptoStrategyForDevice(device),
+            credentials,
+            nonce,
+        );
+
+        const serverType = serverCodec.encodeBuffer(
+            Buffer.alloc(16),
+        ).toString("base64");
+
+        const server = await startConsole(
+            "HTTP/1.1 200 OK\r\n"
+            + "Content-Length: 0\r\n"
+            + "Connection: keep-alive\r\n"
+            + `RP-Server-Type: ${serverType}\r\n\r\n`,
+        );
+
+        try {
+            sinon.stub(protocol, "urlWith").callsFake((_device, path) => (
+                `http://127.0.0.1:${server.port}${path}`
+            ));
+
+            sinon.stub(
+                RemotePlayLoginProc.prototype,
+                "perform",
+            ).rejects(loginError);
+
+            const close = sinon.stub(
+                TcpDeviceSocket.prototype,
+                "close",
+            ).rejects(cleanupError);
+
+            let error: unknown;
+
+            try {
+                await openSession(device, {}, credentials);
+            } catch (caught) {
+                error = caught;
+            }
+
+            chai.expect(error).to.equal(loginError);
+            chai.expect(close.calledOnce).to.equal(true);
+        } finally {
+            await server.close();
+        }
+    });
+
     it("rejects a truncated HTTP response and cleans up the agent", async () => {
         const { device, credentials } = fixture();
         const destroyAgent = sinon.spy(http.Agent.prototype, "destroy");
