@@ -108,7 +108,7 @@ export async function openSocket(
                 mySocketConfig,
                 loginConfig,
             );
-        } catch (e: any) {
+        } catch (e) {
             wasRefused = wasRefused || e.code === "ECONNREFUSED";
 
             if (isRetryable(e) && i + 1 !== mySocketConfig.maxRetries) {

@@ -8,13 +8,13 @@
     "/dist"
   ],
   "scripts": {
-    "build": "node ./node_modules/typescript-native/bin/tsc -p .",
+    "build": "tsc -p .",
     "check": "npm run lint && npm run typecheck && npm run build && npm run test",
     "clean": "rm -rf dist",
-    "lint": "eslint . --cache",
+    "lint": "oxlint --type-aware",
     "prepublishOnly": "npm run check",
-    "test": "mocha -r @swc-node/register 'test/**/*-test.ts'",
-    "typecheck": "node ./node_modules/typescript-native/bin/tsc -p . --noEmit && node ./node_modules/typescript-native/bin/tsc -p test"
+    "test": "mocha -r @oxc-node/core/register 'test/**/*-test.ts'",
+    "typecheck": "tsc -p . --noEmit && tsc -p test"
   },
   "keywords": [
     "playstation",
@@ -38,42 +38,39 @@
   },
   "homepage": "https://github.com/dhleong/playactor#readme",
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
+    "@oxc-node/core": "^1.0.3",
     "@sinonjs/fake-timers": "^15.5.0",
     "@stylistic/eslint-plugin": "^6.0.1",
-    "@swc-node/register": "^1.12.1",
-    "@swc/core": "^1.16.22",
     "@types/chai": "^5.2.3",
     "@types/chai-as-promised": "^8.0.2",
     "@types/debug": "^4.1.5",
     "@types/fs-extra": "^11.0.4",
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.20.7",
+    "@types/node-rsa": "^1.1.4",
     "@types/sinon": "^22.0.2",
     "@types/sinon-chai": "^4.0.1",
     "chai": "^6.3.0",
     "chai-as-promised": "^8.0.2",
-    "eslint": "^10.16.0",
-    "eslint-plugin-import-x": "^4.18.1",
-    "globals": "^17.14.0",
     "mocha": "^12.0.3",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "sinon": "^22.1.0",
     "sinon-chai": "^4.0.1",
-    "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript-eslint": "^8.74.0",
-    "typescript-native": "npm:typescript@^7.0.2"
+    "typescript": "^7.0.2"
   },
   "dependencies": {
-    "chalk": "^6.0.1",
+    "chalk": "^4.1.2",
     "clime": "^0.5.14",
     "debug": "^4.2.0",
     "fs-extra": "^11.4.1",
-    "got": "^16.2.0",
+    "got": "^11.8.6",
     "ix": "^7.0.0",
-    "node-rsa": "^2.1.0",
+    "node-rsa": "^1.1.1",
     "open": "^11.0.4"
   },
   "engines": {
     "node": ">=22.12.0"
-  }
+  },
+  "type": "commonjs"
 }

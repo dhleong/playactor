@@ -15,7 +15,7 @@ import {
     CRYPTO_NONCE_LENGTH,
     padBuffer,
     parseHexBytes,
-    RemotePlayDeviceProtocol, remotePlayHttp, typedPath,
+    RemotePlayDeviceProtocol, request, typedPath, urlWith,
 } from "./protocol";
 
 const debug = _debug("playactor:remoteplay:session");
@@ -45,7 +45,7 @@ async function initializeSession(
         throw new Error("Invalid credentials: missing RegistKey");
     }
 
-    const response = await remotePlayHttp.request(remotePlayHttp.urlWith(device, path), {
+    const response = await request(urlWith(device, path), {
         headers: {
             "RP-RegistKey": registKey,
             "RP-Version": remotePlayVersionToString(version),
@@ -72,7 +72,7 @@ function urlFor(device: IDiscoveredDevice) {
         ? "/sce/rp/session/ctrl" // PS4 with system version < 8.0
         : typedPath(device, "/sie/:type/rp/sess/ctrl");
 
-    return remotePlayHttp.urlWith(device, path);
+    return urlWith(device, path);
 }
 
 interface IControlHandshake {

@@ -1,5 +1,5 @@
 import _debug from "debug";
-import got, { OptionsInit, OptionsOfBufferResponseBody } from "got";
+import got, { Options, OptionsOfBufferResponseBody } from "got";
 
 import { IDiscoveredDevice } from "../discovery/model";
 import {
@@ -53,7 +53,7 @@ export function parseBody<R>(body: Buffer): R {
     }, {} as any) as R;
 }
 
-export async function request(url: string, options: OptionsInit) {
+export async function request(url: string, options: Options) {
     if (debug.enabled) {
         debug("performing ", options.method ?? "GET", url);
         const withoutAgent = { ...options };
@@ -80,15 +80,8 @@ export async function request(url: string, options: OptionsInit) {
         throwHttpErrors: false,
     } as OptionsOfBufferResponseBody);
 
-    // got returns a plain Uint8Array; wrap it (without copying) as a Buffer
-    const body = Buffer.from(
-        result.body.buffer,
-        result.body.byteOffset,
-        result.body.byteLength,
-    );
-
     debug("result headers:", redact(result.headers));
-    debug("result body:", redact(body.toString("base64")));
+    debug("result body:", redact(result.body.toString("base64")));
 
     if (result.statusCode >= 300) {
         const reasonCode = result.headers["rp-application-reason"];
@@ -118,11 +111,7 @@ export async function request(url: string, options: OptionsInit) {
         throw new Error(message);
     }
 
-    return {
-        statusCode: result.statusCode,
-        headers: result.headers,
-        body,
-    };
+    return result;
 }
 
 export function typedPath(device: IDiscoveredDevice, path: string) {
@@ -132,16 +121,6 @@ export function typedPath(device: IDiscoveredDevice, path: string) {
 export function urlWith(device: IDiscoveredDevice, path: string) {
     return `http://${device.address.address}:${REST_PORT}${path}`;
 }
-
-/**
- * HTTP helpers, called through this object so tests can stub them.
- * (Module exports are read-only live bindings under ESM and some
- * CJS transpilers, so they can't be stubbed directly.)
- */
-export const remotePlayHttp = {
-    request,
-    urlWith,
-};
 
 const PACKET_TYPE_OFFSET = 4;
 

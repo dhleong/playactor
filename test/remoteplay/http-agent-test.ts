@@ -51,7 +51,7 @@ function fixture() {
 
     const nonce = Buffer.alloc(16, 0x42);
 
-    sinon.stub(protocol.remotePlayHttp, "request").resolves({
+    sinon.stub(protocol, "request").resolves({
         headers: { "rp-nonce": nonce.toString("base64") },
     } as any);
 
@@ -193,7 +193,7 @@ describe("Remote Play HTTP-agent handover", function httpAgentHandover() {
         let connection: TcpDeviceSocket | undefined;
 
         try {
-            sinon.stub(protocol.remotePlayHttp, "urlWith").callsFake((_device, path) => (
+            sinon.stub(protocol, "urlWith").callsFake((_device, path) => (
                 `http://127.0.0.1:${server.port}${path}`
             ));
 
@@ -253,7 +253,7 @@ describe("Remote Play HTTP-agent handover", function httpAgentHandover() {
         );
 
         try {
-            sinon.stub(protocol.remotePlayHttp, "urlWith").callsFake((_device, path) => (
+            sinon.stub(protocol, "urlWith").callsFake((_device, path) => (
                 `http://127.0.0.1:${server.port}${path}`
             ));
 
@@ -285,7 +285,7 @@ describe("Remote Play HTTP-agent handover", function httpAgentHandover() {
         );
 
         try {
-            sinon.stub(protocol.remotePlayHttp, "urlWith").callsFake((_device, path) => (
+            sinon.stub(protocol, "urlWith").callsFake((_device, path) => (
                 `http://127.0.0.1:${server.port}${path}`
             ));
 
@@ -318,7 +318,7 @@ describe("Remote Play HTTP-agent handover", function httpAgentHandover() {
         );
 
         try {
-            sinon.stub(protocol.remotePlayHttp, "urlWith").callsFake((_device, path) => (
+            sinon.stub(protocol, "urlWith").callsFake((_device, path) => (
                 `http://127.0.0.1:${server.port}${path}`
             ));
 
@@ -352,7 +352,7 @@ describe("Remote Play HTTP-agent handover", function httpAgentHandover() {
         );
 
         try {
-            sinon.stub(protocol.remotePlayHttp, "urlWith").callsFake((_device, path) => (
+            sinon.stub(protocol, "urlWith").callsFake((_device, path) => (
                 `http://127.0.0.1:${server.port}${path}`
             ));
 

@@ -18,7 +18,7 @@ export class CliOauthStrategy implements OauthStrategy {
 
             try {
                 await this.openSafely(url);
-            } catch {
+            } catch (e) {
                 this.io.logInfo("Unable to open the browser for you. This is fine; please manually open the following URL:");
                 this.io.logInfo(`  ${url}`);
             }

@@ -45,7 +45,7 @@ export class DiskCredentialsStorage implements ICredentialStorage {
         try {
             debug("reading credentials at", this.filePath);
             contents = await fs.readFile(this.filePath);
-        } catch {
+        } catch (e) {
             return {};
         }
 

@@ -44,20 +44,22 @@ class MachineUI implements UI {
 
 class RichUI implements UI {
     public upToDate(io: InputOutputOptions, current: string) {
-        io.logResult(`playactor v${chalk.underline(current)} (${chalk.bold.greenBright("latest")})`);
+        io.logResult(chalk`playactor v{underline ${current}} ({bold.greenBright latest})`);
     }
 
     public outdated(io: InputOutputOptions, current: string, release: GithubReleaseObject) {
-        io.logResult(`playactor v${chalk.underline(current)} (${chalk.bold.redBright("outdated")})`);
-        io.logResult(`Latest version: v${chalk.greenBright(release.name)}:`);
-        io.logResult(`To update, run: ${chalk.underline("npm i -g playactor")}`);
+        io.logResult(chalk`playactor v{underline ${current}} ({bold.redBright outdated})`);
+        io.logResult(chalk`Latest version: v{greenBright ${release.name}}:`);
+        io.logResult(chalk`To update, run: {underline npm i -g playactor}`);
         io.logResult("");
-        io.logResult(`${chalk.bold("Notes From Latest Release")}:`);
+        io.logResult(chalk`{bold Notes From Latest Release}:`);
         io.logResult(release.body);
     }
 
     public unknown(io: InputOutputOptions, current: string, e: Error): void {
-        io.logResult(`playactor v${current} (${chalk.magenta("failed to check for updates")})`);
+        io.logResult(chalk`
+            playactor v${current} ({magenta failed to check for updates})
+        `.trim());
         if (io.enableDebug) {
             io.logError(e);
         } else {
@@ -85,7 +87,7 @@ export default class extends Command {
             } else {
                 ui.outdated(io, current, data);
             }
-        } catch (e: any) {
+        } catch (e) {
             ui.unknown(io, current, e);
         }
     }

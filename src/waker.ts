@@ -27,9 +27,9 @@ export class Waker {
         public readonly credentials: CredentialManager,
         private readonly discoveryConfig: Partial<IDiscoveryConfig>,
         public readonly networkFactory: IWakerNetworkFactory =
-            new UdpWakerNetworkFactory(),
+        new UdpWakerNetworkFactory(),
         private readonly discoveryFactory: IDiscoveryNetworkFactory =
-            StandardDiscoveryNetworkFactory,
+        StandardDiscoveryNetworkFactory,
     ) {}
 
     public async wake(

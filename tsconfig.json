@@ -23,6 +23,8 @@
 
     /* Strict Type-Checking Options */
     "strict": true,                           /* Enable all strict type-checking options. */
+    "useUnknownInCatchVariables": false,     /* Keep pre-TS-4.4 `any` catch variables. */
+    "skipLibCheck": true,                    /* Skip type checking of declaration files (avoids conflicts between transitive @types). */
     "stripInternal": true,
     // "noImplicitAny": true,                 /* Raise error on expressions and declarations with an implied 'any' type. */
     // "strictNullChecks": true,              /* Enable strict null checks. */
