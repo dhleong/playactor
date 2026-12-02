@@ -9,10 +9,10 @@
   ],
   "scripts": {
     "build": "tsc -p .",
-    "check": "npm run lint && npm run typecheck && npm run build && npm run test",
+    "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm test",
     "clean": "rm -rf dist",
     "lint": "oxlint --type-aware",
-    "prepublishOnly": "npm run check",
+    "prepublishOnly": "pnpm check",
     "test": "mocha -r @oxc-node/core/register 'test/**/*-test.ts'",
     "typecheck": "tsc -p . --noEmit && tsc -p test"
   },
@@ -72,5 +72,6 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "type": "commonjs"
+  "type": "commonjs",
+  "packageManager": "pnpm@9.12.2"
 }

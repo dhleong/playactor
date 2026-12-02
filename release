@@ -45,10 +45,10 @@
    (flow/with-step {:name "Verify tests"
                     :always-run? true
                     :tag :tests}
-     (flow/shell "npm run check"))
+     (flow/shell "pnpm check"))
 
    (flow/with-step "Deploy to npm"
-     (flow/shell "npm publish"))
+     (flow/shell "pnpm publish"))
 
    (flow/with-step "Upload to Github"
      (let [notes (file/content notes)
