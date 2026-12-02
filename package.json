@@ -70,7 +70,7 @@
     "open": "^11.0.4"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.22.3"
   },
   "type": "commonjs",
   "packageManager": "pnpm@9.12.2"
