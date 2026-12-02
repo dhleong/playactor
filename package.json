@@ -47,7 +47,6 @@
     "@types/fs-extra": "^11.0.4",
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.20.7",
-    "@types/node-rsa": "^1.1.4",
     "@types/sinon": "^22.0.2",
     "@types/sinon-chai": "^4.0.1",
     "chai": "^6.3.0",
@@ -60,13 +59,13 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "chalk": "^4.1.2",
+    "chalk": "^6.0.1",
     "clime": "^0.5.14",
     "debug": "^4.2.0",
     "fs-extra": "^11.4.1",
-    "got": "^11.8.6",
+    "got": "^16.2.0",
     "ix": "^7.0.0",
-    "node-rsa": "^1.1.1",
+    "node-rsa": "^2.1.0",
     "open": "^11.0.4"
   },
   "engines": {
