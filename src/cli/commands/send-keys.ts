@@ -51,7 +51,6 @@ milliseconds to hold that key, eg: playactor send-keys ps:1000
     `.trim(),
 })
 export default class extends Command {
-    /* eslint-disable @typescript-eslint/indent */
     public async execute(
         @params({
             description: "The keys to send",

@@ -1,7 +1,6 @@
 import * as chai from "chai";
 import { expect } from "chai";
 import chaiAsPromised from "chai-as-promised";
-import chaiSubset from "chai-subset";
 
 import { FakeSocket } from "../util";
 import { OpenKeyboardProc } from "../../../src/socket/proc/open-keyboard";
@@ -11,7 +10,6 @@ import { PacketType } from "../../../src/socket/packets/types";
 import { OskActionType } from "../../../src/socket/osk";
 
 chai.use(chaiAsPromised);
-chai.use(chaiSubset);
 chai.should();
 
 describe("OpenKeyboardProc", () => {

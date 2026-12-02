@@ -3,7 +3,7 @@ import { PacketBuilder } from "./builder";
 import { resultsToErrorCodes } from "./errors";
 
 export abstract class IncomingPacket implements IPacket {
-    abstract type: number;
+    public abstract type: number;
 
     public toBuffer(): Buffer {
         throw new Error("Incoming packet doesn't support toBuffer");
@@ -11,8 +11,8 @@ export abstract class IncomingPacket implements IPacket {
 }
 
 export abstract class OutgoingPacket implements IPacket {
-    abstract type: number;
-    abstract totalLength: number;
+    public abstract type: number;
+    public abstract totalLength: number;
 
     public abstract fillBuffer(builder: PacketBuilder): void;
 

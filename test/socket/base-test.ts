@@ -1,5 +1,4 @@
 import * as chai from "chai";
-import chaiSubset from "chai-subset";
 
 import { BufferPacketProcessor } from "../../src/socket/base";
 import {
@@ -12,7 +11,6 @@ import {
 import { PacketBuilder } from "../../src/socket/packets/builder";
 import { LengthDelimitedBufferReader } from "../../src/socket/protocol/base";
 
-chai.use(chaiSubset);
 chai.should();
 
 class FakePacketReader implements IPacketReader {
