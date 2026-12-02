@@ -45,6 +45,7 @@ export class HandshakeProc implements IDeviceProc {
     // public for testing
     public signWithPublicKey(bytes: Buffer) {
         const publicKey = new NodeRSA(PUBLIC_KEY, "pkcs8-public");
-        return publicKey.encrypt(bytes);
+        const encrypted = publicKey.encrypt(bytes);
+        return Buffer.from(encrypted.buffer, encrypted.byteOffset, encrypted.byteLength);
     }
 }
