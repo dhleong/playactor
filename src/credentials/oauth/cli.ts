@@ -38,9 +38,26 @@ export class CliOauthStrategy implements OauthStrategy {
 
     private async openSafely(url: string) {
         const proc = await open(url);
+
+        // NOTE: open() may unref the process; here we add explicit
+        // ref management so CLI doesn't exit unexpectedly
+        proc.ref();
+        let hasRef = true;
+        const unref = () => {
+            if (!hasRef) return;
+            hasRef = false;
+            proc.unref();
+        };
+        function withUnref<T extends (...args: any[]) => any>(f: T) {
+            return (...args: Parameters<T>): ReturnType<T> => {
+                unref();
+                return f(...args);
+            };
+        }
+
         return new Promise<void>((resolve, reject) => {
-            proc.on("error", reject);
-            proc.on("exit", resolve);
+            proc.on("error", withUnref(reject));
+            proc.on("exit", withUnref(resolve));
         });
     }
 }
