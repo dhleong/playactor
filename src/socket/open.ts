@@ -29,7 +29,7 @@ export class ConnectionRefusedError extends Error {
 function openConnection(
     device: IDiscoveredDevice,
     config: ISocketConfig,
-): Promise<IDeviceSocket> {
+): Promise<TcpDeviceSocket> {
     switch (device.type) {
         case DeviceType.PS4:
             return TcpDeviceSocket.connectTo(
@@ -72,8 +72,18 @@ async function attemptOpen(
     const socket = await openConnection(device, config);
 
     debug("performing handshake and login...");
-    await socket.execute(new HandshakeProc());
-    await socket.execute(new LoginProc(credentials, loginConfig));
+    try {
+        await socket.execute(new HandshakeProc());
+        await socket.execute(new LoginProc(credentials, loginConfig));
+    } catch (error) {
+        try {
+            socket.abort();
+        } catch (cleanupError) {
+            debug("Failed to abort socket after establishment failure:", cleanupError);
+        }
+
+        throw error;
+    }
 
     return socket;
 }
@@ -89,7 +99,7 @@ export async function openSocket(
     socketConfig: Partial<ISocketConfig> = {},
     networkConfig: INetworkConfig = {},
     loginConfig: Partial<ILoginConfig> = {},
-) {
+): Promise<IDeviceSocket> {
     const mySocketConfig = {
         ...defaultSocketConfig,
         ...socketConfig,

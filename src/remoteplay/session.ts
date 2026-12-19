@@ -287,7 +287,17 @@ export async function openSession(
     // the login request while it shows the "not turned off properly"
     // dialog after a power loss, so a standby session skips it.
     if (config.intent !== ConnectionIntent.STANDBY) {
-        await socket.execute(new RemotePlayLoginProc(config));
+        try {
+            await socket.execute(new RemotePlayLoginProc(config));
+        } catch (error) {
+            try {
+                await socket.close();
+            } catch (cleanupError) {
+                debug("Failed to close socket after login failure:", cleanupError);
+            }
+
+            throw error;
+        }
     }
 
     debug("RemotePlaySession ready!");

@@ -181,6 +181,14 @@ export class TcpDeviceSocket implements IDeviceSocket {
         }
     }
 
+    public abort() {
+        this.stream.destroy();
+
+        if (!this.isClosed) {
+            this.handleEnd();
+        }
+    }
+
     private onPacketReceived(packet: IPacket) {
         this.protocol.onPacketReceived?.(this, packet).catch(err => {
             debug("protocol error from", packet, ":", err);

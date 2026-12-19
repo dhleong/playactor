@@ -1,4 +1,5 @@
 import * as chai from "chai";
+import chaiAsPromised from "chai-as-promised";
 import http from "http";
 import net from "net";
 import sinon from "sinon";
@@ -17,6 +18,9 @@ import { RemotePlayLoginProc } from "../../src/remoteplay/proc/login";
 import * as protocol from "../../src/remoteplay/protocol";
 import { openSession } from "../../src/remoteplay/session";
 import { TcpDeviceSocket } from "../../src/socket/tcp";
+
+chai.should();
+chai.use(chaiAsPromised);
 
 const HEARTBEAT = Buffer.from("0000000000fe0000", "hex");
 const REGISTRATION_KEY = "00112233445566778899aabbccddeeff";
@@ -240,6 +244,76 @@ describe("Remote Play HTTP-agent handover", function httpAgentHandover() {
             }
             await server.close();
         }
+    });
+
+    describe("login failure", () => {
+        let context: ReturnType<typeof fixture>;
+        let server: Awaited<ReturnType<typeof startConsole>>;
+        let loginError: Error;
+        let login: sinon.SinonStub;
+
+        beforeEach(async () => {
+            context = fixture();
+            const { device, credentials, nonce } = context;
+
+            loginError = new Error("Remote Play login failed");
+
+            const serverCodec = new RemotePlayPacketCodec(
+                pickCryptoStrategyForDevice(device),
+                credentials,
+                nonce,
+            );
+
+            const serverType = serverCodec.encodeBuffer(
+                Buffer.alloc(16),
+            ).toString("base64");
+
+            server = await startConsole(
+                "HTTP/1.1 200 OK\r\n"
+                + "Content-Length: 0\r\n"
+                + "Connection: keep-alive\r\n"
+                + `RP-Server-Type: ${serverType}\r\n\r\n`,
+            );
+
+            sinon.stub(protocol, "urlWith").callsFake((_device, path) => (
+                `http://127.0.0.1:${server.port}${path}`
+            ));
+
+            login = sinon.stub(
+                RemotePlayLoginProc.prototype,
+                "perform",
+            ).rejects(loginError);
+        });
+
+        afterEach(async () => {
+            await server?.close();
+        });
+
+        it("closes the control socket after login rejection", async () => {
+            const { device, credentials } = context;
+
+            await openSession(device, {}, credentials)
+                .should.be.rejectedWith(loginError);
+
+            login.calledOnce.should.equal(true);
+
+            // The peer must observe closure before test teardown.
+            await receiveWithin(server.whenClientClosed());
+        });
+
+        it("preserves the login error when socket cleanup fails", async () => {
+            const { device, credentials } = context;
+
+            const close = sinon.stub(
+                TcpDeviceSocket.prototype,
+                "close",
+            ).rejects(new Error("Socket cleanup failed"));
+
+            await openSession(device, {}, credentials)
+                .should.be.rejectedWith(loginError);
+
+            close.calledOnce.should.equal(true);
+        });
     });
 
     it("rejects a truncated HTTP response and cleans up the agent", async () => {

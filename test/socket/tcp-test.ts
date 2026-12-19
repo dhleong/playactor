@@ -28,6 +28,26 @@ describe("TcpDeviceSocket", () => {
         clock.uninstall();
     });
 
+    describe("abort", () => {
+        it("destroys the stream and terminates pending receivers", async () => {
+            const receiver = socket.receive()[Symbol.asyncIterator]();
+            const pending = receiver.next();
+
+            socket.isConnected.should.equal(true);
+
+            socket.abort();
+
+            stream.destroyed.should.equal(true);
+            socket.isConnected.should.equal(false);
+            (await pending).should.have.property("done", true);
+            stream.written.should.be.empty;
+
+            socket.abort();
+
+            socket.isConnected.should.equal(false);
+        });
+    });
+
     describe("requestKeepAlive", () => {
         it("causes a delay before disconnecting in close()", async () => {
             socket.requestKeepAlive(5000);
