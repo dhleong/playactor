@@ -20,6 +20,7 @@ export class UdpWakerNetwork implements IWakerNetwork {
 
     public close() {
         this.socket?.close();
+        this.socket = undefined;
     }
 
     public async sendTo(device: IDiscoveredDevice, message: Buffer) {
