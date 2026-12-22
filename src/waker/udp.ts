@@ -45,9 +45,6 @@ export class UdpWakerNetwork implements IWakerNetwork {
         return new Promise<dgram.Socket>((resolve, reject) => {
             const socket = dgram.createSocket("udp4");
 
-            // Without an "error" listener, a failed bind (or a later
-            // socket error) is an unhandled "error" event that crashes
-            // the process
             socket.on("error", err => {
                 debug("socket error:", err);
                 if (this.socket === socket) {
