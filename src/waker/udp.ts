@@ -20,6 +20,7 @@ export class UdpWakerNetwork implements IWakerNetwork {
 
     public close() {
         this.socket?.close();
+        this.socket = undefined;
     }
 
     public async sendTo(device: IDiscoveredDevice, message: Buffer) {
@@ -41,8 +42,22 @@ export class UdpWakerNetwork implements IWakerNetwork {
     }
 
     private open() {
-        return new Promise<dgram.Socket>(resolve => {
+        return new Promise<dgram.Socket>((resolve, reject) => {
             const socket = dgram.createSocket("udp4");
+
+            socket.on("error", err => {
+                debug("socket error:", err);
+                if (this.socket === socket) {
+                    this.socket = undefined;
+                }
+                try {
+                    socket.close();
+                } catch {
+                    // already closed
+                }
+                reject(err);
+            });
+
             socket.bind(undefined, this.config.localBindAddress, () => {
                 this.socket = socket;
                 resolve(socket);
