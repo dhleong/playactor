@@ -1,11 +1,10 @@
 #!/usr/bin/env bb
-#_{:clj-kondo/ignore [:namespace-name-mismatch]}
 (ns release
   (:require
    [babashka.deps :as deps]))
 
 (deps/add-deps '{:deps {com.github.dhleong/clj-hostage
-                        {:git/sha "2591e00086d376e68d83dd229e8a65ca836b2467"}}})
+                        {:git/sha "e27b00e54347cc48b589d5e8c68dfbfb926a9306"}}})
 (require '[hostage.expect :as expect]
          '[hostage.file :as file]
          '[hostage.flow :as flow]
@@ -48,7 +47,11 @@
      (flow/shell "pnpm check"))
 
    (flow/with-step "Deploy to npm"
-     (flow/shell "pnpm publish"))
+     (flow/when-check-throws (flow/with-output-suppressed
+                               (flow/shell "pnpm whoami"))
+       (flow/with-step "Login to npm"
+         (flow/shell "pnpm login")))
+     (flow/shell "pnpm publish --no-git-checks"))
 
    (flow/with-step "Upload to Github"
      (let [notes (file/content notes)
